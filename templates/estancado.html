@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capital Estancado | Manhattan Luxe Dept.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <header class="top-bar">
+            <div class="user-greeting"><i class="fas fa-user-circle"></i> Hola, <strong>{{ usuario }}</strong></div>
+            <div class="store-header">
+                <h1 class="store-title">Manhattan Luxe Dept.</h1>
+                <span class="powered-by">powered by StockVision AI</span>
+            </div>
+            <a href="/dashboard" class="logout-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        </header>
+
+        <div class="internal-page">
+            <h2 class="page-title"><i class="fas fa-tags"></i> Capital Estancado</h2>
+            <p style="color: #718096; font-weight: 300;">Productos con baja rotación que inmovilizan capital. Evalúa estrategias de liquidación.</p>
+
+            <div class="chart-container-dual">
+                <div class="chart-card">
+                    <h3>Capital inmovilizado por producto</h3>
+                    <div class="canvas-container" style="height: 250px;">
+                        <canvas id="estancadoChart1"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>Días sin ventas vs. Stock</h3>
+                    <div class="canvas-container" style="height: 250px;">
+                        <canvas id="estancadoChart2"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <table class="stock-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Producto</th>
+                        <th>Stock</th>
+                        <th>Última venta</th>
+                        <th>Capital estancado</th>
+                        <th>Sugerencia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>088</td><td>Chaqueta NorthFace cuero T-L</td><td>150</td><td>Hace 42 días</td><td>$4,500</td><td><span style="color:#DD6B20;">Liquidar -30%</span></td></tr>
+                    <tr><td>215</td><td>Sombrero fedora invierno</td><td>80</td><td>Hace 35 días</td><td>$2,400</td><td><span style="color:#DD6B20;">Liquidar -25%</span></td></tr>
+                    <tr><td>342</td><td>Guantes de piel talla M</td><td>200</td><td>Hace 28 días</td><td>$3,200</td><td><span style="color:#DD6B20;">Oferta 2x1</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Gráfico 1: Capital inmovilizado
+        new Chart(document.getElementById('estancadoChart1'), {
+            type: 'doughnut',
+            data: {
+                labels: ['NorthFace', 'Sombrero', 'Guantes'],
+                datasets: [{
+                    data: [4500, 2400, 3200],
+                    backgroundColor: ['#1A202C', '#A0AEC0', '#DD6B20'],
+                    borderColor: '#FDFBF7',
+                    borderWidth: 2
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Gráfico 2: Días sin ventas
+        new Chart(document.getElementById('estancadoChart2'), {
+            type: 'bar',
+            data: {
+                labels: ['NorthFace', 'Sombrero', 'Guantes'],
+                datasets: [{
+                    label: 'Días sin ventas',
+                    data: [42, 35, 28],
+                    backgroundColor: 'rgba(26, 32, 44, 0.15)',
+                    borderColor: '#1A202C',
+                    borderWidth: 1
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+    </script>
+</body>
+</html>

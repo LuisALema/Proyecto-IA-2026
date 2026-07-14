@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | StockVision</title>
+    <!-- Importamos fuentes elegantes -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+    <!-- Importamos iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CONEXIÓN AL ARCHIVO CSS GLOBAL -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- ESTA ES LA ETIQUETA QUE FALTABA PARA CENTRARLO PERFECTAMENTE -->
+    <div class="login-body-wrapper">
+        <div class="login-wrapper">
+            
+            <!-- Logo y Eslogan Minimalista -->
+            <div class="logo-container">
+                <h1 class="logo">StockVision</h1>
+                <p class="slogan">cuidamos tu inventario por ti</p>
+            </div>
+
+            <!-- Formulario conectado a Flask -->
+            <form method="POST" action="/login">
+                <!-- Flask inyecta el error aquí si las credenciales fallan -->
+                {% if error %}
+                <div class="error-msg">{{ error }}</div>
+                {% endif %}
+
+                <!-- Campo Usuario -->
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" placeholder="Usuario" pattern="[^@]+" title="El nombre de usuario no debe contener '@' ni ser un correo." required autocomplete="off">
+                </div>
+
+                <!-- Campo Contraseña -->
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" placeholder="Contraseña" required>
+                </div>
+
+                <button type="submit" class="btn-login">INGRESAR</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Contacto Ficticio Elegante -->
+    <div class="footer-contacto">
+        <p>¿Necesitas ayuda con tu cuenta?</p>
+        <p>✉️ soporte@stockvision.ec | 📞 +593 99 876 5432</p>
+    </div>
+
+</body>
+</html>

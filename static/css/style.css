@@ -1,0 +1,396 @@
+/* ==========================================================================
+   StockVision - Hoja de Estilos Global
+   ========================================================================== */
+
+/* --- 1. VARIABLES GLOBALES --- */
+:root {
+    --color-fondo: #FDFBF7; /* Crema / Blanco hueso */
+    --color-texto: #1A202C; /* Gris muy oscuro, casi negro */
+    --color-acento: #A0AEC0; /* Gris suave */
+    --color-error: #E53E3E; /* Rojo suave */
+    --color-success: #38A169; /* Verde suave */
+    --color-warning: #DD6B20; /* Naranja suave */
+}
+
+/* --- 2. RESET GLOBAL --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* ==========================================================================
+   3. PANTALLA DE LOGIN (Mantenida intacta y centrada)
+   ========================================================================== */
+.login-body-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-grow: 1;
+    min-height: 100vh;
+}
+
+.login-wrapper {
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.logo-container { text-align: center; margin-bottom: 3rem; }
+.logo { font-family: 'Montserrat', sans-serif; font-size: 2.5rem; font-weight: 300; letter-spacing: 2px; color: var(--color-texto); }
+.slogan { font-family: 'Montserrat', sans-serif; font-size: 0.85rem; font-style: italic; font-weight: 200; color: #4A5568; margin-top: 0.5rem; letter-spacing: 0.5px; }
+
+form { width: 100%; display: flex; flex-direction: column; gap: 1.5rem; }
+.input-group { position: relative; width: 100%; }
+.input-group i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--color-acento); font-size: 1rem; transition: color 0.3s ease; }
+.input-group input { width: 100%; padding: 1rem 1rem 1rem 3rem; border: none; border-bottom: 1px solid #E2E8F0; background-color: transparent; font-family: 'Inter', sans-serif; font-size: 1rem; color: var(--color-texto); transition: border-color 0.3s ease; }
+.input-group input:focus { outline: none; border-bottom: 1px solid var(--color-texto); }
+.input-group input:focus + i { color: var(--color-texto); }
+.error-msg { color: var(--color-error); font-size: 0.85rem; text-align: center; margin-top: -0.5rem; margin-bottom: 0.5rem; }
+
+button.btn-login, form button { margin-top: 1rem; background-color: var(--color-texto); color: var(--color-fondo); border: none; padding: 1rem; font-size: 1rem; font-weight: 300; letter-spacing: 1px; cursor: pointer; border-radius: 4px; transition: opacity 0.3s ease; }
+button.btn-login:hover, form button:hover { opacity: 0.85; }
+
+.footer-contacto { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); text-align: center; font-size: 0.75rem; color: #718096; font-weight: 300; letter-spacing: 0.5px; width: 100%; }
+.footer-contacto a { color: #718096; text-decoration: none; }
+
+/* ==========================================================================
+   4. DASHBOARD PRINCIPAL (INDEX) - NUEVO DISEÑO PROFESIONAL
+   ========================================================================== */
+.dashboard-layout {
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+/* --- Header / Top Bar --- */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid rgba(160, 174, 192, 0.3);
+    padding-bottom: 2.5rem;
+    position: relative;
+}
+.user-greeting { font-size: 0.95rem; color: var(--color-texto); display: flex; align-items: center; gap: 0.5rem; font-weight: 300; }
+.store-header { text-align: center; position: absolute; left: 50%; transform: translateX(-50%); }
+.store-title { font-family: 'Montserrat', sans-serif; font-size: 1.8rem; font-weight: 400; color: var(--color-texto); letter-spacing: 2px; }
+.powered-by { font-size: 0.7rem; color: var(--color-acento); letter-spacing: 1px; text-transform: uppercase; }
+.logout-btn { color: var(--color-acento); text-decoration: none; font-size: 0.9rem; transition: color 0.3s; }
+.logout-btn:hover { color: var(--color-error); }
+
+/* --- KPIs (Tarjetas de Indicadores) --- */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+}
+.kpi-card {
+    background-color: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    border: 1px solid rgba(160, 174, 192, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: transform 0.2s ease;
+}
+.kpi-card:hover { transform: translateY(-3px); }
+.kpi-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+}
+.kpi-icon.blue { background-color: rgba(26, 32, 44, 0.05); color: var(--color-texto); }
+.kpi-icon.red { background-color: rgba(229, 62, 62, 0.1); color: var(--color-error); }
+.kpi-icon.orange { background-color: rgba(221, 107, 32, 0.1); color: var(--color-warning); }
+.kpi-icon.green { background-color: rgba(56, 161, 105, 0.1); color: var(--color-success); }
+.kpi-data h4 { font-size: 0.8rem; color: #718096; font-weight: 400; margin: 0 0 0.3rem 0; text-transform: uppercase; letter-spacing: 0.5px; }
+.kpi-data p { font-size: 1.4rem; font-weight: 600; color: var(--color-texto); margin: 0; }
+
+/* --- Menú de Acciones (Botones Mejorados) --- */
+.action-menu {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+}
+.action-btn {
+    background-color: white;
+    border: 1px solid rgba(26, 32, 44, 0.1);
+    color: var(--color-texto);
+    padding: 2rem 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+}
+.action-btn i { font-size: 2.5rem; color: var(--color-texto); margin-bottom: 1rem; }
+.action-btn h3 { font-family: 'Inter', sans-serif; font-size: 1.2rem; font-weight: 500; margin: 0 0 0.5rem 0; }
+.action-btn p { font-size: 0.85rem; color: #718096; margin: 0; font-weight: 300; line-height: 1.4; }
+.action-btn:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.06); border-color: rgba(26, 32, 44, 0.2); }
+
+/* Botón Destacado (Cotizador) */
+.btn-primary { background-color: var(--color-texto); color: white; border: none; }
+.btn-primary i, .btn-primary h3 { color: white; }
+.btn-primary p { color: #A0AEC0; }
+.btn-primary:hover { background-color: #2d3748; box-shadow: 0 15px 30px rgba(26, 32, 44, 0.25); }
+
+/* --- Área Principal Compleja (Gráficos + Alertas) --- */
+.main-dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr; /* Columna ancha para gráficos, delgada para alertas */
+    gap: 2rem;
+}
+
+.charts-column { display: flex; flex-direction: column; gap: 2rem; }
+
+.chart-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    border: 1px solid rgba(160, 174, 192, 0.1);
+}
+.chart-card h3 { margin-top: 0; font-weight: 400; font-size: 1.1rem; color: var(--color-texto); margin-bottom: 1.5rem; border-bottom: 1px solid rgba(160, 174, 192, 0.2); padding-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
+.canvas-container { position: relative; height: 280px; width: 100%; }
+
+/* Panel Lateral de Alertas IA */
+.alerts-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    border: 1px solid rgba(160, 174, 192, 0.1);
+    height: 100%;
+}
+.alerts-card h3 { margin-top: 0; font-weight: 500; font-size: 1.1rem; color: var(--color-texto); margin-bottom: 1.5rem; border-bottom: 1px solid rgba(160, 174, 192, 0.2); padding-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center; }
+.alerts-card h3 span { font-size: 0.75rem; background-color: rgba(229, 62, 62, 0.1); color: var(--color-error); padding: 0.2rem 0.6rem; border-radius: 20px; font-weight: 600; }
+
+.alert-list { display: flex; flex-direction: column; gap: 1rem; }
+.alert-item { display: flex; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #f0f0f0; }
+.alert-item:last-child { border-bottom: none; padding-bottom: 0; }
+.alert-icon { width: 35px; height: 35px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 0.9rem; flex-shrink: 0; }
+.alert-icon.rojo { background-color: rgba(229, 62, 62, 0.1); color: var(--color-error); }
+.alert-icon.naranja { background-color: rgba(221, 107, 32, 0.1); color: var(--color-warning); }
+.alert-icon.azul { background-color: rgba(49, 130, 206, 0.1); color: #3182CE; }
+.alert-content h4 { margin: 0 0 0.2rem 0; font-size: 0.9rem; color: var(--color-texto); font-weight: 500; }
+.alert-content p { margin: 0; font-size: 0.8rem; color: #718096; line-height: 1.4; }
+
+/* ==========================================================================
+   5. CHATBOT GLASSMORPHISM (VISIÓN IA) - Mantenido intacto
+   ========================================================================== */
+.chatbot-wrapper { position: fixed; bottom: 2rem; left: 2rem; z-index: 1000; }
+.chatbot-toggle { background-color: var(--color-texto); color: var(--color-fondo); border: none; padding: 1rem 1.5rem; border-radius: 30px; font-size: 1rem; font-weight: 300; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 0.8rem; transition: transform 0.3s ease; }
+.chatbot-toggle:hover { transform: scale(1.05); }
+
+.chatbot-panel { display: none; width: 350px; height: 480px; background: rgba(253, 251, 247, 0.85); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 12px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15); margin-bottom: 1rem; flex-direction: column; overflow: hidden; }
+.chat-header { background-color: rgba(26, 32, 44, 0.05); padding: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.3); display: flex; justify-content: space-between; align-items: center; font-weight: 500; font-family: 'Montserrat', sans-serif; }
+.close-chat { cursor: pointer; color: var(--color-acento); transition: color 0.3s; }
+.close-chat:hover { color: var(--color-error); }
+.chat-messages { flex-grow: 1; padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.8rem; }
+.chat-msg { max-width: 85%; padding: 0.8rem 1rem; border-radius: 8px; font-size: 0.85rem; line-height: 1.4; font-weight: 300; }
+.msg-bot { background-color: rgba(255, 255, 255, 0.8); align-self: flex-start; border: 1px solid rgba(255, 255, 255, 0.9); color: var(--color-texto); }
+.msg-user { background-color: var(--color-texto); color: var(--color-fondo); align-self: flex-end; }
+.chat-input-area { padding: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.3); display: flex; gap: 0.5rem; background-color: rgba(255, 255, 255, 0.6); }
+.chat-input-area input { flex-grow: 1; padding: 0.8rem; border: 1px solid rgba(26, 32, 44, 0.1); border-radius: 4px; font-family: 'Inter', sans-serif; outline: none; background: rgba(255, 255, 255, 0.9); color: var(--color-texto); }
+.chat-input-area button { padding: 0 1.2rem; background-color: var(--color-texto); color: white; border: none; border-radius: 4px; cursor: pointer; transition: background-color 0.3s; }
+.chat-input-area button:hover { background-color: #4A5568; }
+
+/* --- RESPONSIVIDAD --- */
+@media (max-width: 1024px) {
+    .main-dashboard-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+    .action-menu { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .store-header { position: static; transform: none; margin-top: 1rem; }
+    .top-bar { flex-direction: column; align-items: center; gap: 1rem; }
+    .chatbot-panel { width: 300px; left: 1rem; bottom: 5rem; }
+    .chatbot-wrapper { left: 1rem; bottom: 1rem; }
+}
+/* ==========================================================================
+   6. PÁGINAS INTERNAS (Joyas, Estancado, Motor)
+   ========================================================================== */
+
+/* Estructura común */
+.internal-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.page-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: var(--color-texto);
+    border-bottom: 1px solid rgba(160, 174, 192, 0.3);
+    padding-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.page-title i {
+    color: var(--color-acento);
+}
+
+/* Tablas elegantes */
+.stock-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    border: 1px solid rgba(160, 174, 192, 0.1);
+}
+
+.stock-table th {
+    background-color: rgba(26, 32, 44, 0.03);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    color: #718096;
+    padding: 1rem;
+    font-weight: 500;
+    text-align: left;
+}
+
+.stock-table td {
+    padding: 1rem;
+    border-top: 1px solid rgba(160, 174, 192, 0.1);
+    font-size: 0.9rem;
+}
+
+.stock-table tr:hover {
+    background-color: rgba(253, 251, 247, 0.4);
+}
+
+/* Gráficos en estas páginas */
+.chart-container-dual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+@media (max-width: 768px) {
+    .chart-container-dual {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Botones de acción (descarga, compartir) */
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+}
+
+.action-buttons button,
+.action-buttons a {
+    background-color: transparent;
+    border: 1px solid var(--color-texto);
+    color: var(--color-texto);
+    padding: 0.6rem 1.2rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s;
+}
+
+.action-buttons button:hover,
+.action-buttons a:hover {
+    background-color: var(--color-texto);
+    color: var(--color-fondo);
+}
+
+/* Modal sencillo para mostrar cotización/listado */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    backdrop-filter: blur(2px);
+}
+
+.modal-content {
+    background: var(--color-fondo);
+    padding: 2rem;
+    border-radius: 12px;
+    max-width: 700px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(160, 174, 192, 0.3);
+    padding-bottom: 0.5rem;
+}
+
+.modal-header h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 1.4rem;
+}
+
+.close-modal {
+    cursor: pointer;
+    color: var(--color-acento);
+    font-size: 1.2rem;
+}
+
+.quote-details {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.quote-details p {
+    margin: 0.2rem 0;
+}

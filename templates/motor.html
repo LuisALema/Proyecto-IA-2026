@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motor de Abastecimiento IA | Manhattan Luxe Dept.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <header class="top-bar">
+            <div class="user-greeting"><i class="fas fa-user-circle"></i> Hola, <strong>{{ usuario }}</strong></div>
+            <div class="store-header">
+                <h1 class="store-title">Manhattan Luxe Dept.</h1>
+                <span class="powered-by">powered by StockVision AI</span>
+            </div>
+            <a href="/dashboard" class="logout-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        </header>
+
+        <div class="internal-page">
+            <h2 class="page-title"><i class="fas fa-robot"></i> Motor de Abastecimiento IA</h2>
+            <p style="color: #718096; font-weight: 300;">Predicciones inteligentes para compras y liquidaciones. Optimiza tu inventario con un clic.</p>
+
+            <div class="chart-container-dual">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-line"></i> Ganancia estimada al liquidar productos muertos</h3>
+                    <div class="canvas-container" style="height: 250px;"><canvas id="predGanancia"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-shield-alt"></i> Pérdidas evitadas siguiendo recomendaciones</h3>
+                    <div class="canvas-container" style="height: 250px;"><canvas id="predPerdida"></canvas></div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 2rem; margin-top: 2rem;">
+                <button class="action-btn btn-primary" onclick="generarCotizacion()" style="flex:1;">
+                    <i class="fas fa-file-invoice"></i>
+                    <h3>Generar Cotización de Pedido</h3>
+                    <p>Crear orden de compra inteligente para proveedores</p>
+                </button>
+                <button class="action-btn" onclick="generarListadoOferta()" style="flex:1;">
+                    <i class="fas fa-tags"></i>
+                    <h3>Generar Listado de Oferta</h3>
+                    <p>Productos recomendados para liquidación con descuento</p>
+                </button>
+            </div>
+
+            <div id="modalDocumento" class="modal-overlay" style="display: none;">
+                <div class="modal-content" id="modalContenido"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gráficos
+        new Chart(document.getElementById('predGanancia'), {
+            type: 'bar',
+            data: { labels: ['Sin liquidación', 'Con liquidación IA'], datasets: [{ label: 'Ingresos ($)', data: [1200, 3200], backgroundColor: ['#A0AEC0', '#38A169'], borderRadius: 4 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+        new Chart(document.getElementById('predPerdida'), {
+            type: 'line',
+            data: { labels: ['Ene', 'Feb', 'Mar', 'Abr'], datasets: [
+                { label: 'Pérdida sin IA', data: [800, 950, 1100, 1300], borderColor: '#E53E3E', backgroundColor: 'rgba(229,62,62,0.1)', fill: true, tension: 0.3 },
+                { label: 'Pérdida con IA', data: [800, 600, 400, 200], borderColor: '#38A169', backgroundColor: 'rgba(56,161,105,0.1)', fill: true, tension: 0.3 }
+            ] },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // ========== 25 PRODUCTOS ESTRELLA (QUIEBRE) ==========
+        const productosEstrella = [
+            { id: 201, descripcion: "Zapatillas Nike Air Max talla 42", cantidad: 40, precio: 75 },
+            { id: 483, descripcion: "Perfume Chanel N°5 100ml", cantidad: 15, precio: 120 },
+            { id: 654, descripcion: "Auriculares Sony WH-1000XM5", cantidad: 38, precio: 350 },
+            { id: 701, descripcion: "Vestido Ralph Lauren talla M", cantidad: 7, precio: 180 },
+            { id: 911, descripcion: "Blazer Armani Exchange azul marino", cantidad: 10, precio: 250 },
+            { id: 222, descripcion: "Mochila Samsonite ejecutiva", cantidad: 12, precio: 95 },
+            { id: 129, descripcion: "Cartera Coach monedero rosa", cantidad: 10, precio: 90 },
+            { id: 301, descripcion: "Reloj Michael Kors Lexington", cantidad: 14, precio: 230 },
+            { id: 410, descripcion: "Gafas de sol Prada PR 01VS", cantidad: 12, precio: 310 },
+            { id: 502, descripcion: "Botines Dr. Martens 1460", cantidad: 10, precio: 150 },
+            { id: 615, descripcion: "Bufanda Burberry cashmere", cantidad: 8, precio: 280 },
+            { id: 720, descripcion: "Camisa Hugo Boss slim fit", cantidad: 13, precio: 110 },
+            { id: 833, descripcion: "Jeans Levi's 501 original", cantidad: 13, precio: 85 },
+            { id: 945, descripcion: "Chaqueta Tommy Hilfiger acolchada", cantidad: 6, precio: 195 },
+            { id: 1001, descripcion: "Tenis Adidas Stan Smith", cantidad: 18, precio: 130 },
+            { id: 1111, descripcion: "Bolso bandolera Guess negro", cantidad: 8, precio: 120 },
+            { id: 1205, descripcion: "Reloj Casio G-Shock dorado", cantidad: 9, precio: 160 },
+            { id: 1310, descripcion: "Falda lápiz Calvin Klein", cantidad: 13, precio: 90 },
+            { id: 1415, descripcion: "Corbata seda Versace", cantidad: 8, precio: 145 },
+            { id: 1520, descripcion: "Sudadera Nike Air Jordan", cantidad: 14, precio: 100 },
+            { id: 1625, descripcion: "Mocasines Tod's cuero", cantidad: 6, precio: 380 },
+            { id: 1730, descripcion: "Pañuelo Hermès seda", cantidad: 7, precio: 390 },
+            { id: 1835, descripcion: "Pendientes Swarovski cristal", cantidad: 8, precio: 210 },
+            { id: 1940, descripcion: "Cinturón Salvatore Ferragamo", cantidad: 8, precio: 275 },
+            { id: 2050, descripcion: "Laptop Dell XPS 13", cantidad: 6, precio: 990 }
+        ];
+
+        // ========== 20 PRODUCTOS MUERTOS (CAPITAL ESTANCADO) ==========
+        const productosMuertos = [
+            { id: 88, descripcion: "Chaqueta NorthFace cuero talla L", descuento: "30%", precioOriginal: 300, precioOferta: 210 },
+            { id: 215, descripcion: "Sombrero Fedora invierno lana", descuento: "25%", precioOriginal: 30, precioOferta: 22.5 },
+            { id: 342, descripcion: "Guantes de piel talla M forrados", descuento: "2x1", precioOriginal: 20, precioOferta: 10 },
+            { id: 451, descripcion: "Abrigo largo lana virgen", descuento: "40%", precioOriginal: 450, precioOferta: 270 },
+            { id: 560, descripcion: "Paraguas Burberry clásico", descuento: "20%", precioOriginal: 180, precioOferta: 144 },
+            { id: 673, descripcion: "Sombrero Panamá ala ancha", descuento: "3x2", precioOriginal: 60, precioOferta: 40 },
+            { id: 785, descripcion: "Traje de baño Speedo talla XL", descuento: "50%", precioOriginal: 55, precioOferta: 27.5 },
+            { id: 894, descripcion: "Cinturón de piel trenzado", descuento: "20%", precioOriginal: 40, precioOferta: 32 },
+            { id: 902, descripcion: "Cartera grande Guess estampada", descuento: "30%", precioOriginal: 95, precioOferta: 66.5 },
+            { id: 1015, descripcion: "Reloj Casio vintage", descuento: "2x1", precioOriginal: 50, precioOferta: 25 },
+            { id: 1120, descripcion: "Mochila escolar Nike básica", descuento: "25%", precioOriginal: 35, precioOferta: 26.25 },
+            { id: 1230, descripcion: "Sandalias Birkenstock Arizona", descuento: "20%", precioOriginal: 100, precioOferta: 80 },
+            { id: 1340, descripcion: "Gorra New Era 59Fifty", descuento: "30%", precioOriginal: 35, precioOferta: 24.5 },
+            { id: 1450, descripcion: "Pashmina seda colores", descuento: "35%", precioOriginal: 70, precioOferta: 45.5 },
+            { id: 1560, descripcion: "Zapatos náuticos Sperry", descuento: "25%", precioOriginal: 120, precioOferta: 90 },
+            { id: 1670, descripcion: "Cinturón Tommy Hilfiger lona", descuento: "3x2", precioOriginal: 45, precioOferta: 30 },
+            { id: 1780, descripcion: "Bufanda de lana unisex", descuento: "40%", precioOriginal: 25, precioOferta: 15 },
+            { id: 1890, descripcion: "Reloj Fossil Sport", descuento: "20%", precioOriginal: 140, precioOferta: 112 },
+            { id: 2000, descripcion: "Mochila Eastpak básica", descuento: "30%", precioOriginal: 50, precioOferta: 35 },
+            { id: 2110, descripcion: "Sombrilla compacta automática", descuento: "2x1", precioOriginal: 30, precioOferta: 15 }
+        ];
+
+        const nombreNegocio = "Manhattan Luxe Dept.";
+        const proveedor = "Global Supply Co.";
+
+        function generarCotizacion() {
+            const productos = productosEstrella;
+            const total = productos.reduce((sum, p) => sum + p.cantidad * p.precio, 0);
+            const html = `
+                <div class="modal-header"><h2>Cotización de Pedido</h2><span class="close-modal" onclick="cerrarModal()">&times;</span></div>
+                <div class="quote-details">
+                    <div><strong>Negocio:</strong> ${nombreNegocio}<br><strong>Proveedor:</strong> ${proveedor}</div>
+                    <div><strong>Fecha:</strong> ${new Date().toLocaleDateString()}<br><strong>Total:</strong> $${total.toLocaleString()}</div>
+                </div>
+                <div style="max-height: 60vh; overflow-y: auto;">
+                    <table class="stock-table">
+                        <thead><tr><th>ID</th><th>Producto</th><th>Cantidad</th><th>Precio unit.</th><th>Subtotal</th></tr></thead>
+                        <tbody>${productos.map(p => `<tr><td>${p.id}</td><td>${p.descripcion}</td><td>${p.cantidad}</td><td>$${p.precio}</td><td>$${p.cantidad * p.precio}</td></tr>`).join('')}</tbody>
+                    </table>
+                </div>
+                <div class="action-buttons">
+                    <button onclick="exportarExcel('cotizacion')"><i class="fas fa-file-excel"></i> Excel</button>
+                    <button onclick="exportarPDF('cotizacion')"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <a href="#" onclick="compartirCorreo('cotizacion'); return false;"><i class="fas fa-envelope"></i> Correo</a>
+                    <a href="#" onclick="compartirWhatsApp('cotizacion'); return false;"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                    <a href="#" onclick="compartirTelegram('cotizacion'); return false;"><i class="fab fa-telegram-plane"></i> Telegram</a>
+                </div>`;
+            document.getElementById('modalContenido').innerHTML = html;
+            document.getElementById('modalDocumento').style.display = 'flex';
+            window._datosDocumento = { tipo: 'cotizacion', productos, nombreNegocio, proveedor, total };
+        }
+
+        function generarListadoOferta() {
+            const productos = productosMuertos;
+            const html = `
+                <div class="modal-header"><h2>Listado de Productos en Oferta</h2><span class="close-modal" onclick="cerrarModal()">&times;</span></div>
+                <div class="quote-details">
+                    <div><strong>Negocio:</strong> ${nombreNegocio}</div>
+                    <div><strong>Fecha:</strong> ${new Date().toLocaleDateString()}</div>
+                </div>
+                <div style="max-height: 60vh; overflow-y: auto;">
+                    <table class="stock-table">
+                        <thead><tr><th>ID</th><th>Producto</th><th>Descuento</th><th>Precio original</th><th>Precio oferta</th></tr></thead>
+                        <tbody>${productos.map(p => `<tr><td>${p.id}</td><td>${p.descripcion}</td><td>${p.descuento}</td><td>$${p.precioOriginal}</td><td>$${p.precioOferta}</td></tr>`).join('')}</tbody>
+                    </table>
+                </div>
+                <div class="action-buttons">
+                    <button onclick="exportarExcel('oferta')"><i class="fas fa-file-excel"></i> Excel</button>
+                    <button onclick="exportarPDF('oferta')"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <a href="#" onclick="compartirCorreo('oferta'); return false;"><i class="fas fa-envelope"></i> Correo</a>
+                    <a href="#" onclick="compartirWhatsApp('oferta'); return false;"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                    <a href="#" onclick="compartirTelegram('oferta'); return false;"><i class="fab fa-telegram-plane"></i> Telegram</a>
+                </div>`;
+            document.getElementById('modalContenido').innerHTML = html;
+            document.getElementById('modalDocumento').style.display = 'flex';
+            window._datosDocumento = { tipo: 'oferta', productos, nombreNegocio };
+        }
+
+        function cerrarModal() { document.getElementById('modalDocumento').style.display = 'none'; }
+
+        function exportarExcel(tipo) {
+            const datos = window._datosDocumento;
+            if (!datos) return;
+            const wb = XLSX.utils.book_new();
+            let ws;
+            if (tipo === 'cotizacion') {
+                ws = XLSX.utils.json_to_sheet(datos.productos.map(p => ({ ID: p.id, Producto: p.descripcion, Cantidad: p.cantidad, 'Precio Unit.': p.precio, Subtotal: p.cantidad * p.precio })));
+            } else {
+                ws = XLSX.utils.json_to_sheet(datos.productos.map(p => ({ ID: p.id, Producto: p.descripcion, Descuento: p.descuento, 'Precio Original': p.precioOriginal, 'Precio Oferta': p.precioOferta })));
+            }
+            XLSX.utils.book_append_sheet(wb, ws, "Documento");
+            XLSX.writeFile(wb, `${tipo}_StockVision.xlsx`);
+        }
+
+        function exportarPDF(tipo, callback) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const datos = window._datosDocumento;
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(18); doc.text(datos.nombreNegocio, 14, 20);
+            doc.setFontSize(12); doc.text(tipo === 'cotizacion' ? "Cotización de Pedido" : "Listado de Productos en Oferta", 14, 30);
+            if (tipo === 'cotizacion') {
+                const rows = datos.productos.map(p => [p.id, p.descripcion, p.cantidad, `$${p.precio}`, `$${p.cantidad * p.precio}`]);
+                doc.autoTable({ head: [['ID', 'Producto', 'Cantidad', 'Precio unit.', 'Subtotal']], body: rows, startY: 40, theme: 'grid' });
+            } else {
+                const rows = datos.productos.map(p => [p.id, p.descripcion, p.descuento, `$${p.precioOriginal}`, `$${p.precioOferta}`]);
+                doc.autoTable({ head: [['ID', 'Producto', 'Descuento', 'Precio original', 'Precio oferta']], body: rows, startY: 40, theme: 'grid' });
+            }
+            if (callback) { const blob = doc.output('blob'); callback(blob); }
+            else { doc.save(`${tipo}_StockVision.pdf`); }
+        }
+
+        function descargarBlob(blob, nombre) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = nombre;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        }
+
+        function compartirWhatsApp(tipo) {
+            exportarPDF(tipo, function(blob) {
+                descargarBlob(blob, `${tipo}_StockVision.pdf`);
+                const mensaje = `Buenos días, somos de Manhattan Luxe Dept. Le adjuntamos la ${tipo === 'cotizacion' ? 'cotización' : 'lista de productos en oferta'} generada por nuestro sistema StockVision. Quedamos atentos a su respuesta. ¡Gracias!`;
+                window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank');
+            });
+        }
+
+        function compartirTelegram(tipo) {
+            exportarPDF(tipo, function(blob) {
+                descargarBlob(blob, `${tipo}_StockVision.pdf`);
+                const mensaje = `Estimados, somos de Manhattan Luxe Dept. Adjuntamos el documento de ${tipo === 'cotizacion' ? 'cotización' : 'productos en oferta'} elaborado por StockVision. Esperamos su pronta respuesta.`;
+                window.open(`https://t.me/share/url?url=stockvision.app&text=${encodeURIComponent(mensaje)}`, '_blank');
+            });
+        }
+
+        function compartirCorreo(tipo) {
+            exportarPDF(tipo, function(blob) {
+                descargarBlob(blob, `${tipo}_StockVision.pdf`);
+                const asunto = `StockVision - ${tipo}`;
+                const cuerpo = `Estimado proveedor,\n\nAdjunto encontrará el documento de ${tipo} generado por Manhattan Luxe Dept. a través de StockVision.\n\nSaludos cordiales.`;
+                window.location.href = `mailto:?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+            });
+        }
+    </script>
+</body>
+</html>

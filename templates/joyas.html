@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joyas del Inventario | Manhattan Luxe Dept.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <header class="top-bar">
+            <div class="user-greeting"><i class="fas fa-user-circle"></i> Hola, <strong>{{ usuario }}</strong></div>
+            <div class="store-header">
+                <h1 class="store-title">Manhattan Luxe Dept.</h1>
+                <span class="powered-by">powered by StockVision AI</span>
+            </div>
+            <a href="/dashboard" class="logout-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        </header>
+
+        <div class="internal-page">
+            <h2 class="page-title"><i class="fas fa-gem"></i> Joyas del Inventario</h2>
+            <p style="color: #718096; font-weight: 300;">Productos con mayor rotación y ventas. Asegura su disponibilidad.</p>
+
+            <div class="chart-card">
+                <h3>Top 5 productos más vendidos (último mes)</h3>
+                <div class="canvas-container" style="height: 300px;">
+                    <canvas id="joyasChart"></canvas>
+                </div>
+            </div>
+
+            <table class="stock-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Producto</th>
+                        <th>Ventas (mes)</th>
+                        <th>Stock actual</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>201</td><td>Zapatillas Nike Air Max</td><td>145</td><td>30</td><td><span style="color:#E53E3E;">⚠️ Reponer</span></td></tr>
+                    <tr><td>312</td><td>Bolso Tote Michael Kors</td><td>98</td><td>55</td><td><span style="color:#38A169;">✓ Saludable</span></td></tr>
+                    <tr><td>154</td><td>Reloj Fossil Chronograph</td><td>87</td><td>40</td><td><span style="color:#38A169;">✓ Saludable</span></td></tr>
+                    <tr><td>483</td><td>Perfume Chanel N°5</td><td>76</td><td>20</td><td><span style="color:#E53E3E;">⚠️ Reponer</span></td></tr>
+                    <tr><td>567</td><td>Lentes Ray-Ban Aviator</td><td>65</td><td>60</td><td><span style="color:#38A169;">✓ Saludable</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Gráfico de Joyas
+        const ctx = document.getElementById('joyasChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Nike Air Max', 'Bolso Michael Kors', 'Reloj Fossil', 'Chanel N°5', 'Ray-Ban Aviator'],
+                datasets: [{
+                    label: 'Unidades vendidas',
+                    data: [145, 98, 87, 76, 65],
+                    backgroundColor: 'rgba(26, 32, 44, 0.1)',
+                    borderColor: '#1A202C',
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+</body>
+</html>

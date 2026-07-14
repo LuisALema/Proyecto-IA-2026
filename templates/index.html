@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Manhattan Luxe Dept.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        
+        <!-- ENCABEZADO -->
+        <header class="top-bar">
+            <div class="user-greeting">
+                <i class="fas fa-user-circle"></i> Hola, <strong>{{ usuario }}</strong>
+            </div>
+            <div class="store-header">
+                <h1 class="store-title">Manhattan Luxe Dept.</h1>
+                <span class="powered-by">powered by StockVision AI</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Salir
+            </a>
+        </header>
+
+        <!-- NUEVA SECCIÓN: INDICADORES CLAVE (KPIs) -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fas fa-dollar-sign"></i></div>
+                <div class="kpi-data">
+                    <h4>Ventas Estimadas</h4>
+                    <p>$ 45,230</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="kpi-data">
+                    <h4>Riesgo Quiebre</h4>
+                    <p>12 Productos</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon orange"><i class="fas fa-box-open"></i></div>
+                <div class="kpi-data">
+                    <h4>Capital Estancado</h4>
+                    <p>$ 8,450</p>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fas fa-brain"></i></div>
+                <div class="kpi-data">
+                    <h4>Precisión IA</h4>
+                    <p>85.4 %</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MENÚ DE ACCIONES PRINCIPALES CON DESCRIPCIONES -->
+        <nav class="action-menu">
+            <a href="/joyas" class="action-btn">
+                <i class="fas fa-gem"></i>
+                <h3>Joyas del Inventario</h3>
+                <p>Productos con alta rotación. Asegura stock para maximizar ingresos.</p>
+            </a>
+            <a href="/capital-estancado" class="action-btn">
+                <i class="fas fa-tags"></i>
+                <h3>Capital Estancado</h3>
+                <p>Detecta excesos de inventario y genera estrategias de liquidación.</p>
+            </a>
+            <a href="/motor-abastecimiento" class="action-btn btn-primary">
+                <i class="fas fa-robot"></i>
+                <h3>Motor de Abastecimiento IA</h3>
+                <p>El núcleo del sistema. Genera órdenes de compra inteligentes predictivas.</p>
+            </a>
+        </nav>
+
+        <!-- ÁREA PRINCIPAL: GRÁFICAS Y ALERTAS IA -->
+        <main class="main-dashboard-grid">
+            
+            <!-- Columna Izquierda: Gráficos -->
+            <div class="charts-column">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-area"></i> Proyección de Rentabilidad</h3>
+                    <div class="canvas-container">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Panel de Alertas en Vivo -->
+            <aside class="alerts-card">
+                <h3>Registro de Alertas IA <span>3 Nuevas</span></h3>
+                <div class="alert-list">
+                    <div class="alert-item">
+                        <div class="alert-icon rojo"><i class="fas fa-arrow-down"></i></div>
+                        <div class="alert-content">
+                            <h4>Quiebre Inminente</h4>
+                            <p>Producto ID #104 se agotará en 48 horas. Sugerimos restock inmediato.</p>
+                        </div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-icon naranja"><i class="fas fa-percentage"></i></div>
+                        <div class="alert-content">
+                            <h4>Acción Sugerida</h4>
+                            <p>Aplicar Markdown del 20% al Producto ID #88 por estancamiento de 30 días.</p>
+                        </div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-icon azul"><i class="fas fa-check"></i></div>
+                        <div class="alert-content">
+                            <h4>Orden Completada</h4>
+                            <p>La predicción de ventas para la División 2 acertó en un 92% esta semana.</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            
+        </main>
+
+    </div>
+
+    <!-- CHATBOT FLOTANTE (Visión IA) -->
+    <div class="chatbot-wrapper">
+        <div class="chatbot-panel" id="chatPanel">
+            <div class="chat-header">
+                <span><i class="fas fa-brain"></i> Visión IA</span>
+                <i class="fas fa-times close-chat" onclick="toggleChat()"></i>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-msg msg-bot">
+                    Hola {{ usuario }}. Soy Visión IA. He analizado el inventario usando XGBoost. ¿Qué necesitas comprar o gestionar hoy?
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" id="userInput" placeholder="Pregúntale a tu inventario..." onkeypress="handleEnter(event)">
+                <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <button class="chatbot-toggle" id="chatBtn" onclick="toggleChat()">
+            <i class="fas fa-sparkles"></i> Consultar a Visión IA
+        </button>
+    </div>
+
+    <script>
+        // Lógica del Chatbot
+        function toggleChat() {
+            const panel = document.getElementById('chatPanel');
+            const btn = document.getElementById('chatBtn');
+            if (panel.style.display === 'flex') {
+                panel.style.display = 'none';
+                btn.style.display = 'flex';
+            } else {
+                panel.style.display = 'flex';
+                btn.style.display = 'none';
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatMessages = document.getElementById('chatMessages');
+            
+            // 1. Agregar mensaje del usuario
+            chatMessages.innerHTML += `<div class="chat-msg msg-user">${message}</div>`;
+            input.value = '';
+            
+            // 2. Crear indicador de carga con spinner
+            const loadingId = 'loading-' + Date.now();
+            const loadingHTML = `
+                <div class="chat-msg msg-bot" id="${loadingId}" style="display: flex; align-items: center; gap: 0.6rem;">
+                    <i class="fas fa-circle-notch fa-spin" style="font-size: 1.2rem; color: var(--color-texto);"></i>
+                    <span>Analizando tu inventario...</span>
+                </div>
+            `;
+            chatMessages.innerHTML += loadingHTML;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mensaje: message })
+                });
+                
+                const data = await response.json();
+                document.getElementById(loadingId).remove();
+                
+                if (data.success) {
+                    chatMessages.innerHTML += `<div class="chat-msg msg-bot">${data.respuesta}</div>`;
+                } else {
+                    chatMessages.innerHTML += `<div class="chat-msg msg-bot" style="color: red;">Error: ${data.error}</div>`;
+                }
+            } catch (e) {
+                document.getElementById(loadingId).remove();
+                chatMessages.innerHTML += `<div class="chat-msg msg-bot" style="color: red;">Error de conexión.</div>`;
+            }
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        // Gráfico de Líneas (Rentabilidad) - Más elegante
+        const ctxSales = document.getElementById('salesChart').getContext('2d');
+        new Chart(ctxSales, {
+            type: 'line',
+            data: {
+                labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4 (Proyectada)'],
+                datasets: [{
+                    label: 'Ventas $',
+                    data: [15000, 18500, 14200, 25400],
+                    borderColor: '#1A202C',
+                    backgroundColor: 'rgba(26, 32, 44, 0.05)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#1A202C',
+                    pointRadius: 4
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, grid: { borderDash: [5, 5] } }, x: { grid: { display: false } } }
+            }
+        });
+    </script>
+</body>
+</html>
